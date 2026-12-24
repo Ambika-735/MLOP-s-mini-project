@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Admin Login{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+  <div class="row justify-content-center w-100">
+    <div class="col-md-6 col-lg-4">
+      <div class="card card-cyber p-4">
+        <div class="text-center mb-3">
+          <div class="icon-box mx-auto mb-2"><i class="bi bi-person-lock"></i></div>
+          <h4 class="page-title mb-0">Institution Login</h4>
+          <small class="text-muted">Authorized administrators only</small>
+        </div>
+        <form method="post" class="needs-validation" novalidate>
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <label class="form-label">Username</label>
+          <div class="input-group mb-3"><span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input name="username" class="form-control" required autofocus autocomplete="username">
+            <div class="invalid-feedback">Enter your username.</div></div>
+          <label class="form-label">Password</label>
+          <div class="input-group mb-4"><span class="input-group-text"><i class="bi bi-key"></i></span>
+            <input id="password" type="password" name="password" class="form-control" required autocomplete="current-password">
+            <button type="button" id="togglePw" class="btn btn-outline-secondary"><i class="bi bi-eye"></i></button>
+            <div class="invalid-feedback">Enter your password.</div></div>
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right me-1"></i>Login</button>
+        </form>
+        <small class="text-muted text-center mt-3">Use admin credentials configured in your local <code>.env</code> file.</small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

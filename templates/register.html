@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Register Certificate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="page-title mb-1"><i class="bi bi-upload me-2"></i>Register Certificate</h2>
+  <p class="text-muted">The PDF is hashed with SHA-256, signed with the institution's RSA private key and linked into the hash chain.</p>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card card-cyber p-4">
+        <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Certificate ID</label>
+              <input name="cert_id" class="form-control" required pattern="[A-Za-z0-9][A-Za-z0-9_\-]{2,29}" maxlength="30"
+                     placeholder="CERT-2025-101" value="{{ form.get('cert_id','') }}">
+              <div class="invalid-feedback">3-30 chars: letters, digits, - or _</div></div>
+            <div class="col-md-6"><label class="form-label">Passing Year</label>
+              <input name="passing_year" type="number" class="form-control" required min="1990" max="2100"
+                     placeholder="2025" value="{{ form.get('passing_year','') }}">
+              <div class="invalid-feedback">Enter a valid year.</div></div>
+            <div class="col-12"><label class="form-label">Student Name</label>
+              <input name="student_name" class="form-control" required maxlength="80" pattern="[A-Za-z][A-Za-z .'\-]{1,79}"
+                     placeholder="Full name" value="{{ form.get('student_name','') }}">
+              <div class="invalid-feedback">Letters, spaces, . ' - only.</div></div>
+            <div class="col-12"><label class="form-label">Course</label>
+              <input name="course" class="form-control" required minlength="2" maxlength="100"
+                     placeholder="B.E. Artificial Intelligence and Machine Learning" value="{{ form.get('course','') }}">
+              <div class="invalid-feedback">Enter the course name.</div></div>
+            <div class="col-12"><label class="form-label">Certificate PDF (max 5 MB)</label>
+              <div class="dropzone-hint">
+                <input type="file" name="document" class="form-control" accept="application/pdf,.pdf" required data-pdf data-hint="regHint">
+                <small id="regHint" class="text-muted d-block mt-2">No file selected</small></div>
+              <div class="invalid-feedback">Choose a PDF file.</div></div>
+            <div class="col-12"><button type="submit" class="btn btn-primary btn-lg w-100">
+              <i class="bi bi-pen me-2"></i>Hash, Sign &amp; Register</button></div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      {% if info %}
+      <div class="card card-cyber p-4 border-success border-2" style="border:2px solid #16a34a">
+        <h5 class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Registered: {{ info.cert_id }}</h5>
+        <small class="text-muted">Issued {{ info.issued_at }}</small>
+        <div class="mt-3 small fw-bold">SHA-256 document hash</div><div class="hashbox">{{ info.doc_hash }}</div>
+        <div class="mt-3 small fw-bold">Previous record hash</div><div class="hashbox">{{ info.prev_hash }}</div>
+        <div class="mt-3 small fw-bold">This record's chain hash</div><div class="hashbox">{{ info.record_hash }}</div>
+        <div class="mt-3 small fw-bold">RSA-PSS signature (base64, shortened)</div>
+        <div class="hashbox">{{ info.signature[:90] }}...</div>
+      </div>
+      {% else %}
+      <div class="card card-cyber p-4">
+        <h5 class="section-title">What happens on submit?</h5>
+        <ol class="mb-0 text-muted">
+          <li class="mb-2">The file is checked: real PDF, under 5 MB.</li>
+          <li class="mb-2">SHA-256 hash of the PDF is calculated.</li>
+          <li class="mb-2">The details + hash are signed with the RSA private key (PSS padding).</li>
+          <li class="mb-2">A chain hash is built from the previous record's hash and this record's data.</li>
+          <li>Everything is saved in SQLite.</li></ol>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Verification Result{% endblock %}
+{% block content %}
+{% set icons = {'AUTHENTIC':'patch-check-fill','TAMPERED':'exclamation-octagon-fill','INVALID':'question-octagon-fill','REVOKED':'slash-circle-fill'} %}
+<div class="container mt-4">
+  <div class="result-banner res-{{ r.result }} shadow">
+    <div class="big"><i class="bi bi-{{ icons[r.result] }}"></i></div>
+    <h1 class="fw-bold mt-2">{{ r.result }}</h1>
+    <p class="fs-5 mb-1">{{ r.message }}</p>
+    <small>Certificate ID: <b>{{ r.cert_id }}</b> &bull; Total latency: {{ r.total_latency_ms }} ms</small>
+  </div>
+
+  <div class="row g-4 mt-1">
+    <div class="col-lg-6"><div class="card card-cyber p-4 h-100">
+      <h5 class="section-title">Cryptographic Verification Steps</h5>
+      {% for s in r.steps %}
+      <div class="step {{ s.status }}">
+        <i class="bi bi-{{ 'check-circle-fill' if s.status=='pass' else ('x-circle-fill' if s.status=='fail' else 'dash-circle') }}"></i>
+        <div><div class="fw-semibold">{{ s.name }}</div><small class="text-muted">{{ s.detail }}</small></div></div>
+      {% endfor %}
+    </div></div>
+
+    <div class="col-lg-6"><div class="card card-cyber p-4 h-100">
+      <h5 class="section-title">Details</h5>
+      {% if r.record and r.result in ('AUTHENTIC','REVOKED','TAMPERED') %}
+      <table class="table table-sm">
+        <tr><th>Student</th><td>{{ r.record.student_name }}</td></tr>
+        <tr><th>Course</th><td>{{ r.record.course }}</td></tr>
+        <tr><th>Passing year</th><td>{{ r.record.passing_year }}</td></tr>
+        <tr><th>Issued on</th><td>{{ r.record.issued_at }}</td></tr>
+        <tr><th>Status</th><td>{{ r.record.status }}{% if r.record.revoke_reason %} - {{ r.record.revoke_reason }}{% endif %}</td></tr>
+      </table>{% endif %}
+      <div class="small fw-bold">SHA-256 of uploaded file</div><div class="hashbox mb-2">{{ r.uploaded_hash }}</div>
+      {% if r.registered_hash %}
+      <div class="small fw-bold">Registered SHA-256 hash</div><div class="hashbox">{{ r.registered_hash }}</div>{% endif %}
+    </div></div>
+  </div>
+
+  {% if r.cnn %}
+  <div class="card card-cyber p-4 mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <h5 class="section-title mb-0"><i class="bi bi-cpu-fill me-2 text-primary"></i>AI Visual Inspection (CNN)</h5>
+      <span class="badge text-bg-light border">Model: {{ r.cnn.model_version }}</span>
+    </div>
+    {% if r.cnn.available %}
+      {% set pct = (r.cnn.tamper_prob * 100)|round(1) %}
+      {% set conf = (r.cnn.confidence * 100)|round(1) %}
+      <div class="row align-items-center g-3">
+        <div class="col-md-4">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge fs-6 text-bg-{{ 'danger' if r.cnn.label == 'TAMPERED' else 'success' }}">{{ r.cnn.label }}</span>
+            <span class="text-muted small">Confidence: <b>{{ conf }}%</b></span>
+          </div>
+          <small class="text-muted d-block mt-1">Inference latency: {{ r.cnn.latency_ms }} ms &bull; Advisory check</small>
+        </div>
+        <div class="col-md-8">
+          <div class="d-flex justify-content-between small mb-1">
+            <span>Predicted Tamper Probability</span><b>{{ pct }}%</b>
+          </div>
+          <div class="progress">
+            <div class="progress-bar bg-{{ 'danger' if r.cnn.label == 'TAMPERED' else 'success' }}" style="width: {{ pct }}%"></div>
+          </div>
+          <small class="text-muted">Cryptographic SHA-256 + RSA-PSS checks remain authoritative; the CNN screens rendered PDF pixels for visual forgery artifacts.</small>
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-secondary mb-0">
+        <i class="bi bi-info-circle me-1"></i>CNN visual inspection unavailable ({{ r.cnn.error or 'model not loaded' }}). Cryptographic result above is unaffected.
+      </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="text-center mt-4">
+    <a href="{{ url_for('verify') }}" class="btn btn-primary"><i class="bi bi-arrow-repeat me-1"></i>Verify Another</a>
+    <a href="{{ url_for('index') }}" class="btn btn-outline-primary">Home</a></div>
+</div>
+{% endblock %}

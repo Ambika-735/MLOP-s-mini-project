@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Verify Certificate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center"><div class="col-lg-7">
+    <h2 class="page-title"><i class="bi bi-patch-check me-2"></i>Verify a Certificate</h2>
+    <p class="text-muted">Enter the certificate ID and upload the PDF you received. No login needed.</p>
+    <div class="card card-cyber p-4">
+      <form method="post" action="{{ url_for('verify') }}" enctype="multipart/form-data" class="needs-validation" novalidate>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label class="form-label">Certificate ID</label>
+        <input name="cert_id" class="form-control form-control-lg mb-3" required maxlength="30"
+               pattern="[A-Za-z0-9][A-Za-z0-9_\-]{2,29}" placeholder="CERT-2024-001" value="{{ prefill }}">
+        <div class="invalid-feedback">Enter a valid certificate ID.</div>
+        <label class="form-label">Certificate PDF (max 5 MB)</label>
+        <div class="dropzone-hint mb-3">
+          <input type="file" name="document" class="form-control" accept="application/pdf,.pdf" required data-pdf data-hint="verHint">
+          <small id="verHint" class="text-muted d-block mt-2">No file selected</small></div>
+        <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-shield-check me-2"></i>Verify Now</button>
+      </form>
+    </div>
+  </div></div>
+</div>
+{% endblock %}
