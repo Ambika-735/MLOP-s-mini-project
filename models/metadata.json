@@ -1,0 +1,99 @@
+{
+  "model_version": "exp3_tamper_cnn_aug-v1.0",
+  "mlflow_run_id": "1b975311729e4289ba55592f57810c18",
+  "mlflow_experiment": "secure-doc-cnn-tamper-detection",
+  "arch": "tamper_cnn",
+  "base_channels": 24,
+  "dropout": 0.35,
+  "img_size": [
+    128,
+    128
+  ],
+  "class_names": [
+    "AUTHENTIC",
+    "TAMPERED"
+  ],
+  "threshold": 0.5,
+  "num_params": 53018,
+  "dataset_total": 1200,
+  "trained_at": "2026-12-24 07:54:34 UTC",
+  "metrics": {
+    "test_accuracy": 0.7611,
+    "test_precision": 0.6975,
+    "test_recall": 0.9222,
+    "test_f1": 0.7943,
+    "test_roc_auc": 0.9211,
+    "avg_inference_ms": 4.264
+  },
+  "experiments_comparison": [
+    {
+      "name": "exp1_baseline_cnn",
+      "run_id": "3937e629877f46d5939e561db55c8234",
+      "arch": "baseline_cnn",
+      "num_params": 5154,
+      "test_accuracy": 0.5,
+      "test_precision": 0.5,
+      "test_recall": 1.0,
+      "test_f1": 0.6667,
+      "test_roc_auc": 0.8652,
+      "avg_inference_ms": 11.227,
+      "train_duration_sec": 33.5,
+      "confusion_matrix": [
+        [
+          0,
+          90
+        ],
+        [
+          0,
+          90
+        ]
+      ]
+    },
+    {
+      "name": "exp2_tamper_cnn_bn",
+      "run_id": "f88eea7e04b440859112c6b1d2a68285",
+      "arch": "tamper_cnn",
+      "num_params": 53018,
+      "test_accuracy": 0.7833,
+      "test_precision": 1.0,
+      "test_recall": 0.5667,
+      "test_f1": 0.7234,
+      "test_roc_auc": 0.9999,
+      "avg_inference_ms": 4.186,
+      "train_duration_sec": 56.19,
+      "confusion_matrix": [
+        [
+          90,
+          0
+        ],
+        [
+          39,
+          51
+        ]
+      ]
+    },
+    {
+      "name": "exp3_tamper_cnn_aug",
+      "run_id": "1b975311729e4289ba55592f57810c18",
+      "arch": "tamper_cnn",
+      "num_params": 53018,
+      "test_accuracy": 0.7611,
+      "test_precision": 0.6975,
+      "test_recall": 0.9222,
+      "test_f1": 0.7943,
+      "test_roc_auc": 0.9211,
+      "avg_inference_ms": 4.264,
+      "train_duration_sec": 61.41,
+      "confusion_matrix": [
+        [
+          54,
+          36
+        ],
+        [
+          7,
+          83
+        ]
+      ]
+    }
+  ]
+}
