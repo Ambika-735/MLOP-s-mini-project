@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero" style="margin-top:-16px">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="badge-chip"><i class="bi bi-lock-fill me-1"></i>SHA-256 &bull; RSA-PSS &bull; Hash Chain</span>
+        <h1 class="display-4 mt-3">Secure Digital Document Verification &amp; Authentication</h1>
+        <p class="lead mt-3">Verify academic certificates in seconds. Every certificate gets a unique cryptographic fingerprint,
+          is digitally signed by the institution, and is protected by a tamper-evident hash chain.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a href="{{ url_for('verify') }}" class="btn btn-primary btn-lg"><i class="bi bi-patch-check me-2"></i>Verify a Certificate</a>
+          <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg"><i class="bi bi-building-lock me-2"></i>Institution Login</a>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card card-cyber p-4">
+          <h5 class="section-title"><i class="bi bi-lightning-charge-fill text-primary me-1"></i>Quick Verify</h5>
+          <form method="get" action="{{ url_for('verify') }}" class="mt-2">
+            <label class="form-label">Certificate ID</label>
+            <input name="id" class="form-control form-control-lg mb-3" placeholder="e.g. CERT-2024-001" maxlength="30">
+            <button class="btn btn-primary w-100">Continue <i class="bi bi-arrow-right"></i></button>
+          </form>
+          <small class="text-muted mt-3">You will upload the certificate PDF on the next step.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container mt-5">
+  <h3 class="section-title text-center mb-4">Four possible verification results</h3>
+  <div class="row g-4">
+    {% for icon,title,desc,color in [
+      ('patch-check-fill','AUTHENTIC','Genuine and unchanged.','success'),
+      ('exclamation-octagon-fill','TAMPERED','The file was modified.','danger'),
+      ('question-octagon-fill','INVALID','Unknown ID or bad signature.','warning'),
+      ('slash-circle-fill','REVOKED','Cancelled by the institution.','secondary')] %}
+    <div class="col-6 col-lg-3"><div class="card card-cyber hover h-100 p-3 text-center">
+      <i class="bi bi-{{ icon }} text-{{ color }}" style="font-size:2.6rem"></i>
+      <h6 class="mt-2 fw-bold">{{ title }}</h6><small class="text-muted">{{ desc }}</small></div></div>
+    {% endfor %}
+  </div>
+
+  <h3 class="section-title text-center mt-5 mb-4">How it works</h3>
+  <div class="row g-4">
+    {% for icon,t,d in [
+      ('building-up','Register','The institution uploads the PDF and enters the student details.'),
+      ('fingerprint','Hash','A unique SHA-256 fingerprint of the PDF is generated.'),
+      ('pen','Sign','The fingerprint is signed with the institution\'s RSA private key.'),
+      ('link-45deg','Chain','Each record stores the hash of the previous one, so edits are detectable.')] %}
+    <div class="col-md-6 col-lg-3"><div class="card card-cyber hover h-100 p-4">
+      <div class="icon-box mb-3"><i class="bi bi-{{ icon }}"></i></div>
+      <h5 class="fw-bold">{{ t }}</h5><p class="text-muted mb-0">{{ d }}</p></div></div>
+    {% endfor %}
+  </div>
+  <p class="text-center mt-4"><a href="{{ url_for('public_key') }}" class="btn btn-outline-primary btn-sm">
+    <i class="bi bi-key me-1"></i>Download institution public key</a></p>
+</section>
+{% endblock %}

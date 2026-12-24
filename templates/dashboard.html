@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div><h2 class="page-title mb-0"><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</h2>
+      <small class="text-muted">Logged in as {{ session.get('admin') }}</small></div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('register') }}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Register Certificate</a>
+      <a href="{{ url_for('certificates') }}" class="btn btn-outline-primary"><i class="bi bi-folder2-open me-1"></i>Manage</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-6 col-lg-3"><div class="stat-card bg-s1"><i class="bi bi-file-earmark-check fs-3"></i>
+      <div class="num mt-2">{{ s.registered }}</div>Registered Certificates</div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card bg-s2"><i class="bi bi-patch-check fs-3"></i>
+      <div class="num mt-2">{{ s.verified }}</div>Verified (Authentic)</div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card bg-s3"><i class="bi bi-exclamation-triangle fs-3"></i>
+      <div class="num mt-2">{{ s.tampered }}</div>Tampered Detected</div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card bg-s4"><i class="bi bi-slash-circle fs-3"></i>
+      <div class="num mt-2">{{ s.revoked }}</div>Revoked Certificates</div></div>
+  </div>
+
+  <div class="row g-4 mt-1">
+    <div class="col-lg-7">
+      <div class="card card-cyber p-4 h-100">
+        <h5 class="section-title">Recent Verification Activity</h5>
+        <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Certificate ID</th><th>Result</th><th>Time</th></tr></thead><tbody>
+          {% for l in s.recent %}
+          <tr><td>{{ l.cert_id }}</td>
+            <td>{% set c = {'AUTHENTIC':'success','TAMPERED':'danger','INVALID':'warning','REVOKED':'secondary'}[l.result] %}
+              <span class="badge text-bg-{{ c }}">{{ l.result }}</span></td>
+            <td class="text-muted small">{{ l.checked_at }}</td></tr>
+          {% else %}<tr><td colspan="3" class="text-center text-muted py-4">No verifications yet.</td></tr>
+          {% endfor %}</tbody></table></div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card card-cyber p-4 mb-4">
+        <h5 class="section-title"><i class="bi bi-link-45deg me-1"></i>Hash-Chain Integrity</h5>
+        {% if s.chain.valid %}
+          <div class="alert alert-success mb-0"><i class="bi bi-check-circle-fill me-1"></i>
+            All {{ s.chain.total }} records are intact. No tampering detected in the database.</div>
+        {% else %}
+          <div class="alert alert-danger"><i class="bi bi-x-octagon-fill me-1"></i>
+            <b>Database tampering detected!</b></div>
+          <ul class="small mb-0">{% for p in s.chain.problems %}<li><b>{{ p.cert_id }}</b>: {{ p.reason }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+      <div class="card card-cyber p-4">
+        <h5 class="section-title">Verification Summary</h5>
+        {% set total = s.total_checks or 1 %}
+        {% for label,val,col in [('Authentic',s.verified,'success'),('Tampered',s.tampered,'danger'),('Invalid',s.invalid,'warning'),('Revoked',s.revoked_checks,'secondary')] %}
+        <div class="d-flex justify-content-between small mt-2"><span>{{ label }}</span><span>{{ val }}</span></div>
+        <div class="progress"><div class="progress-bar bg-{{ col }}" style="width: {{ (val*100/total)|round }}%"></div></div>
+        {% endfor %}
+        <small class="text-muted mt-3">Total checks performed: {{ s.total_checks }}</small>
+      </div>
+      <div class="card card-cyber p-4 mt-4">
+        <h5 class="section-title"><i class="bi bi-cpu-fill me-1 text-primary"></i>CNN Visual Screening</h5>
+        <table class="table table-sm mb-0">
+          <tr><th>Model version</th><td><code>{{ s.cnn_status.model_version }}</code></td></tr>
+          <tr><th>Flagged visually tampered</th><td>{{ s.cnn_flagged }}</td></tr>
+          <tr><th>Crypto vs. AI disagreements</th><td>{{ s.cnn_disagreements }}</td></tr>
+          <tr><th>Avg CNN latency</th><td>{{ s.cnn_avg_latency_ms }} ms</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

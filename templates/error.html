@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+<div class="container auth-wrap"><div class="text-center w-100">
+  <i class="bi bi-exclamation-diamond text-warning" style="font-size:4rem"></i>
+  <h1 class="page-title">Error {{ code }}</h1><p class="text-muted">{{ msg }}</p>
+  <a href="{{ url_for('index') }}" class="btn btn-primary">Back to Home</a></div></div>
+{% endblock %}
