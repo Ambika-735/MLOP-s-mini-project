@@ -1,0 +1,33 @@
+# Python / virtualenvs
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# Secrets, keys, runtime state (NEVER commit)
+.env
+.env.local
+instance/
+keys/
+uploads/
+logs/
+
+# Generated ML datasets & local MLflow tracking DB/runs
+data/
+mlruns/
+mlartifacts/
+mlflow.db
+models/*.pt
+reports/*.pt
+!models/metadata.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

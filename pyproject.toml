@@ -1,0 +1,21 @@
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
+
+[tool.coverage.run]
+omit = [
+    "tests/*",
+    "seed_data.py",
+    "tamper_db_demo.py",
+    "ml/generate_dataset.py",
+    "ml/eda.py",
+    "ml/train.py",
+]
