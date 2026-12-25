@@ -1,0 +1,20 @@
+# Web application & security
+Flask>=3.0,<4.0
+Werkzeug>=3.0,<4.0
+cryptography>=42.0
+python-dotenv>=1.0
+gunicorn>=22.0
+
+# PDF rendering, image handling & EDA
+Pillow>=10.0
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+matplotlib>=3.8
+reportlab>=4.0
+pypdfium2>=4.28
+
+# Deep learning & experiment tracking
+torch>=2.2
+torchvision>=0.17
+mlflow>=2.12
