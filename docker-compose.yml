@@ -1,0 +1,32 @@
+services:
+  web:
+    build: .
+    container_name: securedocverify-web
+    env_file:
+      - .env
+    ports:
+      - "${APP_PORT:-5000}:5000"
+    volumes:
+      - ./instance:/app/instance
+      - ./keys:/app/keys
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+      - ./models:/app/models
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.19.0
+    container_name: securedocverify-mlflow
+    profiles: ["mlflow"]
+    command: mlflow ui --host 0.0.0.0 --port 5001 --backend-store-uri file:/app/mlruns
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./mlruns:/app/mlruns
+    working_dir: /app
